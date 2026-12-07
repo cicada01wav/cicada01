@@ -1753,21 +1753,6 @@
 
       </div>
 
- <!-- YouTube live -->
-      <div class="card">
-
-        <iframe
-          class="youtube-player"
-          src="https://www.youtube.com/embed/live_stream?channel=UCGEPMJ_odbBQy0KYc1vIgiA&autoplay=1&mute=1"
-          title="01radio live"
-          allow="autoplay; encrypted-media"
-          allowfullscreen
-          loading="lazy"
-        ></iframe>
-
-      </div>
-
-
     </div>
 
     <button
@@ -2322,6 +2307,15 @@
 
   </script>
 
+
+
+
+
+
+
+
+
+
 <!-- Mini-lecteur flottant 01radio : à coller juste avant </body> -->
 <div id="m01" class="m01-closed">
   <button id="m01-play" type="button" aria-label="Écouter"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></button>
@@ -2335,6 +2329,7 @@
     <div id="m01-bar"><div id="m01-fill"></div></div>
     <input id="m01-vol" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
   </div>
+  <div id="m01-chat"></div>
   <audio id="m01-audio" preload="none"></audio>
 </div>
 
@@ -2363,7 +2358,10 @@
   #m01.m01-open #m01-more{display:flex}
   #m01.m01-open #m01-toggle{transform:rotate(180deg)}
   #m01.m01-open #m01-art{width:62px;height:62px}
+  #m01-chat{display:none}
   @media (min-width:769px){
+    #m01-chat{grid-column:1 / -1;display:block;height:120px;margin:0 -6px -2px;border-top:1px solid #2a2a2a;border-radius:0 0 14px 14px;overflow:hidden;background:#111}
+    #m01-chat iframe{width:100%;height:100%;border:0;display:block}
     #m01{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
     #m01.m01-drag{cursor:grabbing;transition:none}
     #m01 button,#m01 input{cursor:pointer}
@@ -2457,6 +2455,20 @@
   window.addEventListener('resize', restaurer);
   restaurer();
 
+  /* Chat sous le lecteur (ordinateur) : reprend le même salon que le chat de la section */
+  let essais = 0;
+  function chat() {
+    if (!bureau.matches || $('chat').firstChild) return;
+    const f = document.querySelector('#tlkio iframe');
+    if (f && f.src) {
+      const n = document.createElement('iframe');
+      n.src = f.src; n.title = 'Chat 01radio'; n.loading = 'lazy';
+      $('chat').appendChild(n);
+    } else if (++essais < 30) setTimeout(chat, 1000);
+  }
+  chat();
+  bureau.addEventListener('change', () => { essais = 0; chat(); });
+
   let ecoule = 0, duree = 0, recu = 0;
   function barre() {
     const t = duree ? Math.min(duree, ecoule + (Date.now() - recu) / 1000) : 0;
@@ -2477,6 +2489,12 @@
   maj(); setInterval(maj, 10000); setInterval(barre, 1000);
 })();
 </script>
+
+
+
+
+
+
 
 
 </body>
