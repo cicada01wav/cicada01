@@ -1591,11 +1591,8 @@
     >
 
 
-
-
-
-
       <!-- Lecteur 01radio -->
+      <div class="radio-combo">
       <div class="card">
 <div id="p01">
   <div id="p01-top">
@@ -1612,7 +1609,7 @@
     <span id="p01-total">00:00</span>
   </div>
   <div id="p01-controls">
-    <button id="p01-btn" type="button" aria-label="Écouter">▶</button>
+    <button id="p01-btn" type="button" aria-label="Écouter"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></button>
     <input id="p01-vol" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
   </div>
   <audio id="p01-audio" preload="none"></audio>
@@ -1638,7 +1635,7 @@
   #p01-fill{width:0;height:100%;background:#3b82e6;transition:width 1s linear}
   #p01-controls{display:flex;align-items:center;justify-content:space-between;gap:16px}
   #p01-btn{width:52px;height:52px;flex:none;border-radius:50%;border:0;
-    background:#bbb;color:#111;font-size:18px;cursor:pointer}
+    background:#e8e8e8;color:#111;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
   #p01-btn:hover{background:#fff}
   #p01-vol{width:140px;max-width:50%;accent-color:#3b82e6}
   #p01-art{height:auto}
@@ -1660,8 +1657,10 @@
   const $ = id => document.getElementById('p01-' + id);
   const audio = $('audio'), btn = $('btn'), vol = $('vol');
 
+  const PLAY = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>';
+  const STOP = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></svg>';
   function etat(joue) {
-    btn.textContent = joue ? '■' : '▶';
+    btn.innerHTML = joue ? STOP : PLAY;
     btn.setAttribute('aria-label', joue ? 'Arrêter' : 'Écouter');
   }
   function stop() {
@@ -1715,12 +1714,25 @@
 </script>
       </div>
 
+  <div class="radio-chat">
+    <div id="tlkio" data-channel="cicada01-01radio" data-theme="theme--night"
+         style="width:100%;height:100%;"></div>
+    <script async src="https://tlk.io/embed.js"></script>
+  </div>
+</div>
 
-
-
-
-
-
+<style>
+  .radio-combo{display:flex;flex-shrink:0;height:342px;
+    border:1px solid #333;border-radius:20px;overflow:hidden;background:#111}
+  .radio-combo > .card{border:0;border-radius:0;height:100%}
+  .radio-combo > .card:hover{transform:none}
+  .radio-chat{width:300px;flex-shrink:0;border-left:1px solid #2a2a2a}
+  @media (max-width:768px){
+    .radio-combo{flex-direction:column;width:85vw;height:520px;border-radius:16px}
+    .radio-combo > .card{min-width:100%;height:220px;flex-shrink:0}
+    .radio-chat{width:100%;height:300px;border-left:0;border-top:1px solid #2a2a2a}
+  }
+</style>
 
       <!-- Spotify playlist -->
       <div class="card">
@@ -1768,6 +1780,16 @@
   </div>
 
 </section>
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2317,30 +2339,35 @@
 </div>
 
 <style>
-  #m01{position:fixed;top:16px;right:16px;z-index:999998;width:360px;box-sizing:border-box;
-    display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:14px;
-    padding:12px 16px;background:rgba(17,17,17,.92);color:#ddd;border:1px solid #333;
+  #m01{position:fixed;top:16px;right:16px;z-index:999998;width:320px;box-sizing:border-box;
+    display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:12px;
+    padding:10px 14px;background:rgba(17,17,17,.92);color:#ddd;border:1px solid #333;
     border-radius:20px;font-family:'Rajdhani',sans-serif;backdrop-filter:blur(8px);
     box-shadow:0 0 30px rgba(255,255,255,.05);transition:opacity .4s}
   #m01 button{border:0;cursor:pointer;font-family:inherit}
-  #m01-play{width:50px;height:50px;border-radius:50%;background:#e8e8e8;color:#111;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .2s,background .2s}
-  #m01-play svg{width:22px;height:22px;display:block}
+  #m01-play{width:44px;height:44px;border-radius:50%;background:#e8e8e8;color:#111;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .2s,background .2s}
+  #m01-play svg{width:20px;height:20px;display:block}
   #m01-play:hover{background:#fff;transform:scale(1.06)}
   #m01-play:active{transform:scale(.96)}
-  #m01-art{width:50px;height:50px;border-radius:10px;object-fit:cover;transition:all .3s}
+  #m01-art{width:44px;height:44px;border-radius:9px;object-fit:cover;transition:all .3s}
   #m01-art[hidden]{display:none}
   #m01-txt{min-width:0}
   #m01-title,#m01-artist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #m01-title{font-size:17px;line-height:1.2}
-  #m01-artist{font-size:14px;color:#999}
+  #m01-title{font-size:16px;line-height:1.2}
+  #m01-artist{font-size:13px;color:#999}
   #m01-toggle{width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;color:#999;transition:transform .3s}
   #m01-more{grid-column:1 / -1;display:none;align-items:center;gap:10px}
   #m01-bar{flex:1;height:6px;background:#33363d;border-radius:3px;overflow:hidden}
   #m01-fill{width:0;height:100%;background:#3b82e6;transition:width 1s linear}
-  #m01-vol{width:120px;accent-color:#3b82e6}
+  #m01-vol{width:105px;accent-color:#3b82e6}
   #m01.m01-open #m01-more{display:flex}
   #m01.m01-open #m01-toggle{transform:rotate(180deg)}
-  #m01.m01-open #m01-art{width:72px;height:72px}
+  #m01.m01-open #m01-art{width:62px;height:62px}
+  @media (min-width:769px){
+    #m01{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+    #m01.m01-drag{cursor:grabbing;transition:none}
+    #m01 button,#m01 input{cursor:pointer}
+  }
   @media (max-width:768px){
     #m01{top:auto;bottom:44px;right:12px;left:12px;width:auto;padding:10px 14px;gap:12px;border-radius:22px}
     #m01-play{width:52px;height:52px;background:#f2f2f2;box-shadow:0 2px 10px rgba(0,0,0,.45)}
@@ -2383,6 +2410,52 @@
     box.classList.toggle('m01-closed', !o);
     $('toggle').setAttribute('aria-label', o ? 'Réduire' : 'Agrandir');
   });
+
+  /* Déplacement à la souris (ordinateur uniquement) */
+  const bureau = window.matchMedia('(min-width:769px)');
+  const cle = 'm01pos';
+  function limiter(x, y) {
+    return [Math.max(8, Math.min(x, window.innerWidth - box.offsetWidth - 8)),
+            Math.max(8, Math.min(y, window.innerHeight - box.offsetHeight - 8))];
+  }
+  function placer(x, y) {
+    [x, y] = limiter(x, y);
+    box.style.left = x + 'px'; box.style.top = y + 'px';
+    box.style.right = 'auto'; box.style.bottom = 'auto';
+    return [x, y];
+  }
+  function reinit() {
+    box.style.left = box.style.top = box.style.right = box.style.bottom = '';
+  }
+  function restaurer() {
+    if (!bureau.matches) return reinit();
+    try {
+      const p = JSON.parse(localStorage.getItem(cle) || 'null');
+      if (p) placer(p[0], p[1]);
+    } catch (e) {}
+  }
+  let dec = null;
+  box.addEventListener('pointerdown', e => {
+    if (!bureau.matches || e.button !== 0 || e.target.closest('button,input')) return;
+    const r = box.getBoundingClientRect();
+    dec = [e.clientX - r.left, e.clientY - r.top];
+    box.classList.add('m01-drag');
+    box.setPointerCapture(e.pointerId);
+  });
+  box.addEventListener('pointermove', e => {
+    if (dec) placer(e.clientX - dec[0], e.clientY - dec[1]);
+  });
+  function lacher() {
+    if (!dec) return;
+    dec = null;
+    box.classList.remove('m01-drag');
+    const r = box.getBoundingClientRect();
+    try { localStorage.setItem(cle, JSON.stringify([Math.round(r.left), Math.round(r.top)])); } catch (e) {}
+  }
+  box.addEventListener('pointerup', lacher);
+  box.addEventListener('pointercancel', lacher);
+  window.addEventListener('resize', restaurer);
+  restaurer();
 
   let ecoule = 0, duree = 0, recu = 0;
   function barre() {
