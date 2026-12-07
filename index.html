@@ -2302,13 +2302,13 @@
 
 <!-- Mini-lecteur flottant 01radio : à coller juste avant </body> -->
 <div id="m01" class="m01-closed">
-  <button id="m01-play" type="button" aria-label="Écouter">▶</button>
+  <button id="m01-play" type="button" aria-label="Écouter"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></button>
   <img id="m01-art" alt="" hidden>
   <div id="m01-txt">
     <div id="m01-title">01radio</div>
     <div id="m01-artist"></div>
   </div>
-  <button id="m01-toggle" type="button" aria-label="Agrandir">⌃</button>
+  <button id="m01-toggle" type="button" aria-label="Agrandir"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 14l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div id="m01-more">
     <div id="m01-bar"><div id="m01-fill"></div></div>
     <input id="m01-vol" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
@@ -2317,30 +2317,36 @@
 </div>
 
 <style>
-  #m01{position:fixed;top:16px;right:16px;z-index:999998;width:260px;box-sizing:border-box;
-    display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:10px;
-    padding:8px 10px;background:rgba(17,17,17,.92);color:#ddd;border:1px solid #333;
-    border-radius:16px;font-family:'Rajdhani',sans-serif;backdrop-filter:blur(8px);
+  #m01{position:fixed;top:16px;right:16px;z-index:999998;width:360px;box-sizing:border-box;
+    display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:14px;
+    padding:12px 16px;background:rgba(17,17,17,.92);color:#ddd;border:1px solid #333;
+    border-radius:20px;font-family:'Rajdhani',sans-serif;backdrop-filter:blur(8px);
     box-shadow:0 0 30px rgba(255,255,255,.05);transition:opacity .4s}
   #m01 button{border:0;cursor:pointer;font-family:inherit}
-  #m01-play{width:36px;height:36px;border-radius:50%;background:#bbb;color:#111;font-size:14px}
-  #m01-play:hover{background:#fff}
-  #m01-art{width:36px;height:36px;border-radius:8px;object-fit:cover;transition:all .3s}
+  #m01-play{width:50px;height:50px;border-radius:50%;background:#e8e8e8;color:#111;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .2s,background .2s}
+  #m01-play svg{width:22px;height:22px;display:block}
+  #m01-play:hover{background:#fff;transform:scale(1.06)}
+  #m01-play:active{transform:scale(.96)}
+  #m01-art{width:50px;height:50px;border-radius:10px;object-fit:cover;transition:all .3s}
   #m01-art[hidden]{display:none}
   #m01-txt{min-width:0}
   #m01-title,#m01-artist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #m01-title{font-size:14px;line-height:1.2}
-  #m01-artist{font-size:12px;color:#999}
-  #m01-toggle{width:24px;height:24px;background:transparent;color:#999;font-size:16px;transition:transform .3s}
+  #m01-title{font-size:17px;line-height:1.2}
+  #m01-artist{font-size:14px;color:#999}
+  #m01-toggle{width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;color:#999;transition:transform .3s}
   #m01-more{grid-column:1 / -1;display:none;align-items:center;gap:10px}
-  #m01-bar{flex:1;height:5px;background:#33363d;border-radius:3px;overflow:hidden}
+  #m01-bar{flex:1;height:6px;background:#33363d;border-radius:3px;overflow:hidden}
   #m01-fill{width:0;height:100%;background:#3b82e6;transition:width 1s linear}
-  #m01-vol{width:90px;accent-color:#3b82e6}
+  #m01-vol{width:120px;accent-color:#3b82e6}
   #m01.m01-open #m01-more{display:flex}
   #m01.m01-open #m01-toggle{transform:rotate(180deg)}
-  #m01.m01-open #m01-art{width:56px;height:56px}
+  #m01.m01-open #m01-art{width:72px;height:72px}
   @media (max-width:768px){
-    #m01{top:auto;bottom:44px;right:12px;left:12px;width:auto}
+    #m01{top:auto;bottom:44px;right:12px;left:12px;width:auto;padding:10px 14px;gap:12px;border-radius:22px}
+    #m01-play{width:52px;height:52px;background:#f2f2f2;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+    #m01-art{width:52px;height:52px}
+    #m01-title{font-size:16px}
+    #m01-artist{font-size:13px}
   }
 </style>
 
@@ -2352,8 +2358,10 @@
   const box = document.getElementById('m01');
   const audio = $('audio'), play = $('play'), vol = $('vol');
 
+  const PLAY = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>';
+  const STOP = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></svg>';
   function etat(joue) {
-    play.textContent = joue ? '■' : '▶';
+    play.innerHTML = joue ? STOP : PLAY;
     play.setAttribute('aria-label', joue ? 'Arrêter' : 'Écouter');
   }
   function stop() {
