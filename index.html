@@ -2300,5 +2300,103 @@
 
   </script>
 
+<!-- Mini-lecteur flottant 01radio : à coller juste avant </body> -->
+<div id="m01" class="m01-closed">
+  <button id="m01-play" type="button" aria-label="Écouter">▶</button>
+  <img id="m01-art" alt="" hidden>
+  <div id="m01-txt">
+    <div id="m01-title">01radio</div>
+    <div id="m01-artist"></div>
+  </div>
+  <button id="m01-toggle" type="button" aria-label="Agrandir">⌃</button>
+  <div id="m01-more">
+    <div id="m01-bar"><div id="m01-fill"></div></div>
+    <input id="m01-vol" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
+  </div>
+  <audio id="m01-audio" preload="none"></audio>
+</div>
+
+<style>
+  #m01{position:fixed;top:16px;right:16px;z-index:999998;width:260px;box-sizing:border-box;
+    display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:10px;
+    padding:8px 10px;background:rgba(17,17,17,.92);color:#ddd;border:1px solid #333;
+    border-radius:16px;font-family:'Rajdhani',sans-serif;backdrop-filter:blur(8px);
+    box-shadow:0 0 30px rgba(255,255,255,.05);transition:opacity .4s}
+  #m01 button{border:0;cursor:pointer;font-family:inherit}
+  #m01-play{width:36px;height:36px;border-radius:50%;background:#bbb;color:#111;font-size:14px}
+  #m01-play:hover{background:#fff}
+  #m01-art{width:36px;height:36px;border-radius:8px;object-fit:cover;transition:all .3s}
+  #m01-art[hidden]{display:none}
+  #m01-txt{min-width:0}
+  #m01-title,#m01-artist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #m01-title{font-size:14px;line-height:1.2}
+  #m01-artist{font-size:12px;color:#999}
+  #m01-toggle{width:24px;height:24px;background:transparent;color:#999;font-size:16px;transition:transform .3s}
+  #m01-more{grid-column:1 / -1;display:none;align-items:center;gap:10px}
+  #m01-bar{flex:1;height:5px;background:#33363d;border-radius:3px;overflow:hidden}
+  #m01-fill{width:0;height:100%;background:#3b82e6;transition:width 1s linear}
+  #m01-vol{width:90px;accent-color:#3b82e6}
+  #m01.m01-open #m01-more{display:flex}
+  #m01.m01-open #m01-toggle{transform:rotate(180deg)}
+  #m01.m01-open #m01-art{width:56px;height:56px}
+  @media (max-width:768px){
+    #m01{top:auto;bottom:44px;right:12px;left:12px;width:auto}
+  }
+</style>
+
+<script>
+(() => {
+  const flux = 'https://radio.cicada01.com/listen/01radio/radio.mp3';
+  const api  = 'https://radio.cicada01.com/api/nowplaying/01radio';
+  const $ = id => document.getElementById('m01-' + id);
+  const box = document.getElementById('m01');
+  const audio = $('audio'), play = $('play'), vol = $('vol');
+
+  function etat(joue) {
+    play.textContent = joue ? '■' : '▶';
+    play.setAttribute('aria-label', joue ? 'Arrêter' : 'Écouter');
+  }
+  function stop() {
+    audio.pause(); audio.removeAttribute('src'); audio.load(); etat(false);
+  }
+  play.addEventListener('click', () => {
+    if (audio.getAttribute('src')) return stop();
+    const autre = document.getElementById('p01-audio');
+    if (autre && autre.getAttribute('src')) autre.parentNode.querySelector('#p01-btn').click();
+    audio.src = flux; audio.volume = vol.value; etat(true);
+    audio.play().catch(stop);
+  });
+  vol.addEventListener('input', () => audio.volume = vol.value);
+  document.addEventListener('play', e => {
+    if (e.target.id === 'p01-audio' && audio.getAttribute('src')) stop();
+  }, true);
+  $('toggle').addEventListener('click', () => {
+    const o = box.classList.toggle('m01-open');
+    box.classList.toggle('m01-closed', !o);
+    $('toggle').setAttribute('aria-label', o ? 'Réduire' : 'Agrandir');
+  });
+
+  let ecoule = 0, duree = 0, recu = 0;
+  function barre() {
+    const t = duree ? Math.min(duree, ecoule + (Date.now() - recu) / 1000) : 0;
+    $('fill').style.width = (duree ? t / duree * 100 : 0) + '%';
+  }
+  async function maj() {
+    try {
+      const d = await (await fetch(api)).json();
+      const s = d.now_playing.song;
+      ecoule = d.now_playing.elapsed || 0;
+      duree = d.live.is_live ? 0 : d.now_playing.duration || 0;
+      recu = Date.now(); barre();
+      $('title').textContent = s.title || s.text || '01radio';
+      $('artist').textContent = d.live.is_live ? 'en direct' : (s.artist || '');
+      if (s.art) { $('art').src = s.art; $('art').hidden = false; }
+    } catch (e) {}
+  }
+  maj(); setInterval(maj, 10000); setInterval(barre, 1000);
+})();
+</script>
+
+
 </body>
 </html>
