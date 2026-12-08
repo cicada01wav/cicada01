@@ -2226,7 +2226,6 @@
 
 
 
-
 <!-- Mini-lecteur flottant 01radio : à coller juste avant </body> -->
 <div id="m01" class="m01-closed">
   <button id="m01-play" type="button" aria-label="Écouter"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></button>
@@ -2236,6 +2235,7 @@
     <div id="m01-artist"></div>
   </div>
   <button id="m01-toggle" type="button" aria-label="Agrandir"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 14l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <a id="m01-name" href="https://radio.cicada01.com/public/01radio" target="_blank" rel="noopener" aria-label="Ouvrir le lecteur complet 01radio (nouvel onglet)">01radio<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <div id="m01-more">
     <div id="m01-bar"><div id="m01-fill"></div></div>
     <input id="m01-vol" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
@@ -2262,6 +2262,8 @@
   #m01-title{font-size:16px;line-height:1.2}
   #m01-artist{font-size:13px;color:#999}
   #m01-toggle{width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;color:#999;transition:transform .3s}
+  #m01-name{display:none;align-items:center;gap:5px;color:#999;font-size:12px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:color .2s}
+  #m01-name:hover{color:#fff}
   #m01-more{grid-column:1 / -1;display:none;align-items:center;gap:10px}
   #m01-bar{flex:1;height:6px;background:#33363d;border-radius:3px;overflow:hidden}
   #m01-fill{width:0;height:100%;background:#3b82e6;transition:width 1s linear}
@@ -2273,9 +2275,10 @@
   @media (min-width:769px){
     #m01{row-gap:8px}
     #m01.m01-open{width:380px;grid-template-columns:auto 1fr auto;
-      grid-template-areas:"play . tog" "art art art" "txt txt txt" "more more more" "chat chat chat"}
+      grid-template-areas:"play name tog" "art art art" "txt txt txt" "more more more" "chat chat chat"}
     #m01.m01-open #m01-play{grid-area:play}
     #m01.m01-open #m01-toggle{grid-area:tog}
+    #m01.m01-open #m01-name{display:flex;grid-area:name;justify-self:center}
     #m01.m01-open #m01-art{grid-area:art;justify-self:center;width:220px;height:220px;border-radius:14px}
     #m01.m01-open #m01-txt{grid-area:txt;text-align:center}
     #m01.m01-open #m01-title{white-space:normal;font-size:20px;line-height:1.25}
@@ -2285,7 +2288,7 @@
     #m01-chat{grid-column:1 / -1;display:flex;height:136px;margin:0 -6px -2px;border-top:1px solid #2a2a2a;border-radius:0 0 14px 14px;overflow:hidden;background:#111;cursor:default}
     #m01{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
     #m01.m01-drag{cursor:grabbing;transition:none}
-    #m01 button,#m01 input{cursor:pointer}
+    #m01 button,#m01 input,#m01 a{cursor:pointer}
   }
   @media (max-width:768px){
     #m01{top:auto;bottom:44px;right:12px;left:12px;width:auto;padding:10px 14px;gap:12px;border-radius:22px}
@@ -2293,6 +2296,7 @@
     #m01-art{width:52px;height:52px}
     #m01-title{font-size:16px}
     #m01-artist{font-size:13px}
+    #m01.m01-open #m01-name{display:flex;grid-column:1 / -1;justify-content:center;padding:2px 0}
     #m01.m01-open #m01-chat{display:flex;grid-column:1 / -1;height:clamp(150px,34vh,250px);margin:2px -8px -4px;border-top:1px solid #2a2a2a;border-radius:0 0 22px 22px;overflow:hidden;background:#111}
   }
 </style>
@@ -2359,7 +2363,7 @@
   }
   let dec = null;
   box.addEventListener('pointerdown', e => {
-    if (!bureau.matches || e.button !== 0 || e.target.closest('button,input')) return;
+    if (!bureau.matches || e.button !== 0 || e.target.closest('button,input,a')) return;
     const r = box.getBoundingClientRect();
     dec = [e.clientX - r.left, e.clientY - r.top];
     box.classList.add('m01-drag');
@@ -2409,7 +2413,7 @@
   .c01-n{color:#7d8696;margin-right:6px}
   .c01-n.me{color:#3b82e6}
   .c01-in{display:flex;align-items:center;gap:8px;border-top:1px solid #222;padding:6px 12px;flex-shrink:0}
-  .c01-who{background:none;border:0;color:#3b82e6;font:inherit;padding:0;cursor:pointer;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .c01-who{color:#3b82e6;font:inherit;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .c01-who[hidden]{display:none}
   .c01-txt{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#ddd;font:inherit;padding:4px 0}
   .c01-txt::placeholder{color:#666}
@@ -2428,7 +2432,7 @@
     root.style.position = root.style.position || 'relative';
     const box = document.createElement('div'); box.className = 'c01-msgs';
     const row = document.createElement('div'); row.className = 'c01-in';
-    const who = document.createElement('button'); who.type = 'button'; who.className = 'c01-who'; who.title = 'Changer de pseudo';
+    const who = document.createElement('span'); who.className = 'c01-who';
     const txt = document.createElement('input'); txt.className = 'c01-txt'; txt.maxLength = 200; txt.autocomplete = 'off';
     const go = document.createElement('button'); go.type = 'button'; go.className = 'c01-go'; go.textContent = 'Envoyer';
     const err = document.createElement('div'); err.className = 'c01-err';
@@ -2437,8 +2441,8 @@
     let nick = get(), choisir = !nick, ids = new Set();
     function ui() {
       who.hidden = choisir;
-      who.textContent = nick + ' ›';
-      txt.placeholder = choisir ? 'Choisissez un pseudo' : 'Écrire un message';
+      who.textContent = nick;
+      txt.placeholder = choisir ? 'Pseudo (définitif)' : 'Écrire un message';
       txt.maxLength = choisir ? 16 : 200;
       go.textContent = choisir ? 'Valider' : 'Envoyer';
     }
@@ -2470,7 +2474,6 @@
     }
     go.addEventListener('click', valider);
     txt.addEventListener('keydown', e => { if (e.key === 'Enter') valider(); });
-    who.addEventListener('click', () => { choisir = true; txt.value = nick; ui(); txt.focus(); txt.select(); });
     ui();
 
     const es = new EventSource(BASE + '/stream');
@@ -2493,6 +2496,12 @@
   window.addEventListener('load', demarrer);
 })();
 </script>
+
+
+
+
+
+
 
 
 
