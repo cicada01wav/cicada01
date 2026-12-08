@@ -1987,16 +1987,12 @@
 
     }
 
-    const galleryImages = [
-      "babylove.jpg",
-      "quasar.jpg",
-      "IMG_4659.jpeg",
-      "serom.jpg",
-      "caves.jpg",
-      "kosse.jpg",
-      "IMG_4658.jpeg",
-      "summer.jpg"
-    ];
+    const galleryImages = [...new Set(
+      [...document.querySelectorAll('[onclick^="openImage("]')]
+        .filter(el => !el.getAttribute('onclick').includes('rentalImages'))
+        .map(el => (el.getAttribute('onclick').match(/openImage\('([^']+)'/) || [])[1])
+        .filter(Boolean)
+    )];
 
     let currentImageIndex = 0;
     const rentalImages = ["ecoflow.jpg", "bose.jpg"];
