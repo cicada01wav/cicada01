@@ -2228,6 +2228,8 @@
 
 
 
+
+
 <!-- Mini-lecteur flottant 01radio : à coller juste avant </body> -->
 <div id="m01" class="m01-closed">
   <button id="m01-play" type="button" aria-label="Écouter"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></button>
@@ -2294,6 +2296,7 @@
     #m01-art{width:52px;height:52px}
     #m01-title{font-size:16px}
     #m01-artist{font-size:13px}
+    #m01.m01-open #m01-chat{display:flex;grid-column:1 / -1;height:clamp(150px,34vh,250px);margin:2px -8px -4px;border-top:1px solid #2a2a2a;border-radius:0 0 22px 22px;overflow:hidden;background:#111}
   }
 </style>
 
@@ -2331,6 +2334,7 @@
     $('toggle').setAttribute('aria-label', o ? 'Réduire' : 'Agrandir');
     const rester = () => { if (bureau.matches && box.style.left) { const r = box.getBoundingClientRect(); placer(r.left, r.top); } };
     rester(); setTimeout(rester, 350);
+    if (window.c01Start) window.c01Start();
   });
 
   /* Déplacement à la souris (ordinateur uniquement) */
@@ -2413,6 +2417,7 @@
   .c01-txt{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#ddd;font:inherit;padding:4px 0}
   .c01-txt::placeholder{color:#666}
   .c01-go{background:none;border:0;color:#3b82e6;font:inherit;cursor:pointer;padding:0}
+  @media (max-width:768px){ .c01-txt{font-size:16px} }
   .c01-err{position:absolute;left:12px;right:12px;bottom:40px;font-size:12px;color:#e07a7a;pointer-events:none}
 </style>
 <script>
@@ -2485,11 +2490,13 @@
       el.dataset.c01on = '1'; build(el);
     });
   }
+  window.c01Start = demarrer;
   demarrer();
   window.addEventListener('resize', demarrer);
   window.addEventListener('load', demarrer);
 })();
 </script>
+
 
 
 
