@@ -2389,9 +2389,20 @@
     const t = duree ? Math.min(duree, ecoule + (Date.now() - recu) / 1000) : 0;
     $('fill').style.width = (duree ? t / duree * 100 : 0) + '%';
   }
+  let minuteur;
+  function planifier() {
+    clearTimeout(minuteur);
+    let delai = 4000;
+    if (duree) {
+      const reste = duree - (ecoule + (Date.now() - recu) / 1000);
+      if (reste <= 0) delai = 1500;
+      else if (reste * 1000 < delai) delai = reste * 1000 + 700;
+    }
+    minuteur = setTimeout(maj, delai);
+  }
   async function maj() {
     try {
-      const d = await (await fetch(api)).json();
+      const d = await (await fetch(api, { cache: 'no-store' })).json();
       const s = d.now_playing.song;
       ecoule = d.now_playing.elapsed || 0;
       duree = d.live.is_live ? 0 : d.now_playing.duration || 0;
@@ -2400,8 +2411,9 @@
       $('artist').textContent = d.live.is_live ? 'en direct' : (s.artist || '');
       if (s.art) { $('art').src = s.art; $('art').hidden = false; }
     } catch (e) {}
+    planifier();
   }
-  maj(); setInterval(maj, 10000); setInterval(barre, 1000);
+  maj(); setInterval(barre, 1000);
 })();
 </script>
 
@@ -2427,6 +2439,18 @@
   const KEY = 'c01nick';
   const get = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
   const set = v => { try { localStorage.setItem(KEY, v); } catch (e) {} };
+  const effacer = () => { try { localStorage.removeItem(KEY); } catch (e) {} };
+  let jeton = '';
+  function token() {
+    if (jeton) return jeton;
+    try { jeton = localStorage.getItem('c01tok') || ''; } catch (e) {}
+    if (jeton.length < 16) {
+      jeton = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() + crypto.randomUUID()
+        : Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      try { localStorage.setItem('c01tok', jeton); } catch (e) {}
+    }
+    return jeton;
+  }
 
   function build(root) {
     root.style.position = root.style.position || 'relative';
@@ -2462,13 +2486,25 @@
       if (!v) return;
       if (choisir) {
         if (v.length < 2) return erreur('Pseudo : 2 caractères minimum');
-        nick = v; set(nick); choisir = false; txt.value = ''; ui(); return;
+        go.disabled = true;
+        try {
+          const r = await fetch(BASE + '/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nick: v, token: token() }) });
+          const j = await r.json();
+          if (j.ok || j.nick) { err.textContent = ''; nick = j.nick; set(nick); choisir = false; txt.value = ''; ui(); }
+          else erreur(j.error || 'Pseudo refusé');
+        } catch (e) { erreur('Chat indisponible'); }
+        go.disabled = false;
+        return;
       }
       go.disabled = true;
       try {
-        const r = await fetch(BASE + '/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nick, text: v }) });
+        const r = await fetch(BASE + '/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nick, text: v, token: token() }) });
         const j = await r.json();
-        if (j.ok) txt.value = ''; else erreur(j.error || 'Message refusé');
+        if (j.ok) txt.value = '';
+        else {
+          if (j.code === 'nick') { effacer(); nick = ''; choisir = true; ui(); }
+          erreur(j.error || 'Message refusé');
+        }
       } catch (e) { erreur('Chat indisponible'); }
       go.disabled = false;
     }
@@ -2496,6 +2532,7 @@
   window.addEventListener('load', demarrer);
 })();
 </script>
+
 
 
 
