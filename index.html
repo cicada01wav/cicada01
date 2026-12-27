@@ -2752,5 +2752,149 @@
 </script>
 
 
+<!-- Terminal 01 : à coller juste avant </body>, APRÈS le bloc du lecteur flottant -->
+<div id="t01" class="t01-closed">
+  <button id="t01-btn" type="button" aria-label="Ouvrir le terminal" aria-expanded="false">&gt;_</button>
+  <div id="t01-win" aria-hidden="true">
+    <div id="t01-head"><span>01~</span><button id="t01-x" type="button" aria-label="Fermer le terminal">&times;</button></div>
+    <div id="t01-log" aria-live="polite"></div>
+    <label id="t01-line"><span>&gt;</span><input id="t01-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Commande"></label>
+  </div>
+</div>
+
+<style>
+  #t01{position:fixed;left:16px;bottom:16px;z-index:999997;box-sizing:border-box;overflow:hidden;
+    background:rgba(17,17,17,.94);color:#cfcfcf;border:1px solid #333;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;
+    backdrop-filter:blur(8px);box-shadow:0 0 30px rgba(255,255,255,.05);
+    width:38px;height:38px;border-radius:10px;
+    transition:width .3s ease,height .3s ease,border-radius .3s ease}
+  #t01.t01-open{width:min(340px,calc(100vw - 24px));height:230px;border-radius:14px;z-index:1000000}
+  #t01-btn{position:absolute;left:0;bottom:0;width:36px;height:36px;padding:0;background:transparent;border:0;color:#cfcfcf;
+    font:inherit;font-size:14px;letter-spacing:-1px;cursor:pointer;transition:opacity .2s,color .2s}
+  #t01-btn:hover{color:#fff}
+  #t01.t01-open #t01-btn{opacity:0;pointer-events:none}
+  #t01-win{position:absolute;left:0;top:0;width:min(340px,calc(100vw - 24px));height:230px;display:flex;flex-direction:column;
+    opacity:0;pointer-events:none;transition:opacity .15s}
+  #t01.t01-open #t01-win{opacity:1;pointer-events:auto;transition:opacity .25s .12s}
+  #t01-head{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 12px;border-bottom:1px solid #2a2a2a;color:#8a8a8a;font-size:12px}
+  #t01-x{background:transparent;border:0;color:#8a8a8a;font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
+  #t01-x:hover{color:#fff}
+  #t01-log{flex:1;overflow-y:auto;padding:8px 12px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+  #t01-log .t01-cmd{color:#fff}
+  #t01-log .t01-err{color:#e07a7a}
+  #t01-log .t01-dim{color:#8a8a8a}
+  #t01-line{display:flex;gap:8px;align-items:center;padding:7px 12px;border-top:1px solid #2a2a2a}
+  #t01-in{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:inherit;font-size:16px;padding:0;caret-color:#fff}
+  @media (min-width:769px){#t01-in{font-size:13px}}
+  @media (max-width:768px){#t01{left:12px;bottom:6px}}
+</style>
+
+<script>
+(function () {
+  var box = document.getElementById('t01'), btn = document.getElementById('t01-btn'),
+      win = document.getElementById('t01-win'), log = document.getElementById('t01-log'),
+      inp = document.getElementById('t01-in');
+  var hist = [], hi = 0, accueil = false;
+
+  function ligne(txt, cls) {
+    var d = document.createElement('div');
+    if (cls) d.className = cls;
+    d.textContent = txt;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  }
+  function ouvrir() {
+    box.classList.add('t01-open');
+    btn.setAttribute('aria-expanded', 'true'); win.setAttribute('aria-hidden', 'false');
+    if (!accueil) { accueil = true; ligne('cicada01 terminal', 't01-dim'); ligne('tapez help pour la liste des commandes', 't01-dim'); }
+    setTimeout(function () { inp.focus(); }, 320);
+  }
+  function fermer() {
+    box.classList.remove('t01-open');
+    btn.setAttribute('aria-expanded', 'false'); win.setAttribute('aria-hidden', 'true');
+    inp.blur();
+  }
+  btn.addEventListener('click', ouvrir);
+  document.getElementById('t01-x').addEventListener('click', fermer);
+
+  function audio() { return document.getElementById('m01-audio'); }
+  function joue() { var a = audio(); return !!(a && a.getAttribute('src')); }
+  function bouton() { return document.getElementById('m01-play'); }
+
+  function lancer() {
+    var b = bouton(), a = audio();
+    if (!b || !a) return ligne('lecteur introuvable', 't01-err');
+    if (joue()) return ligne('déjà en lecture');
+    ligne('connexion…', 't01-dim');
+    var fini = false;
+    function ok() { if (fini) return; fini = true; a.removeEventListener('playing', ok); ligne('▶ en lecture'); }
+    a.addEventListener('playing', ok);
+    b.click();
+    setTimeout(function () {
+      if (fini) return; fini = true; a.removeEventListener('playing', ok);
+      ligne(joue() ? 'toujours en connexion, patientez' : 'impossible de lancer la lecture', joue() ? 't01-dim' : 't01-err');
+    }, 6000);
+  }
+  function arreter() {
+    if (!joue()) return ligne('la radio est déjà arrêtée');
+    bouton().click(); ligne('■ arrêtée');
+  }
+  function now() {
+    var t = document.getElementById('m01-title'), r = document.getElementById('m01-artist');
+    var titre = t ? t.textContent.trim() : '', art = r ? r.textContent.trim() : '';
+    if (!art) return ligne(titre && titre !== '01radio' ? titre : '01radio : titre non disponible pour le moment');
+    ligne(art + ' — ' + titre);
+  }
+
+  var AIDE = [
+    'commandes :',
+    '  radio          lancer / arrêter la radio',
+    '  radio play     lancer la radio',
+    '  radio stop     arrêter la radio',
+    '  radio now      titre en cours',
+    '  clear          effacer l\'écran',
+    '  exit           fermer le terminal'
+  ].join('\n');
+
+  function lancerCommande(brut) {
+    var s = brut.trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!s) return;
+    ligne('> ' + brut.trim(), 't01-cmd');
+    var p = s.split(' '), c = p[0], a = p[1];
+    if (c === 'help' || c === '?') return ligne(AIDE);
+    if (c === 'clear') { log.innerHTML = ''; return; }
+    if (c === 'exit' || c === 'quit') return fermer();
+    if (c === 'radio') {
+      if (!a) return joue() ? arreter() : lancer();
+      if (a === 'play' || a === 'start') return lancer();
+      if (a === 'stop' || a === 'pause') return arreter();
+      if (a === 'now' || a === 'status') return now();
+      return ligne('radio : option inconnue « ' + a + ' ». essayez : play, stop, now', 't01-err');
+    }
+    ligne('commande inconnue : ' + c + ' (tapez help)', 't01-err');
+  }
+
+  inp.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      var v = inp.value; inp.value = '';
+      if (v.trim()) { hist.push(v); hi = hist.length; }
+      lancerCommande(v);
+    } else if (e.key === 'ArrowUp') {
+      if (hi > 0) { hi--; inp.value = hist[hi]; } e.preventDefault();
+    } else if (e.key === 'ArrowDown') {
+      if (hi < hist.length - 1) { hi++; inp.value = hist[hi]; } else { hi = hist.length; inp.value = ''; } e.preventDefault();
+    } else if (e.key === 'Escape') {
+      fermer(); btn.focus();
+    }
+  });
+  win.addEventListener('click', function (e) { if (!e.target.closest('button')) inp.focus(); });
+})();
+</script>
+
+
+
+
+
 </body>
 </html>
