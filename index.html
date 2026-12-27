@@ -2816,7 +2816,9 @@
   var box = document.getElementById('t01'), btn = document.getElementById('t01-btn'),
       win = document.getElementById('t01-win'), log = document.getElementById('t01-log'),
       inp = document.getElementById('t01-in');
-  var hist = [], hi = 0;
+  var hist = [], hi = 0, invRef = false;
+  var API = 'https://radio.cicada01.com/api/nowplaying/01radio', CHAT = 'https://radio.cicada01.com/chat';
+  function inv() { return document.body.classList.contains('inverted'); }
 
   function ligne(txt, cls) {
     var d = document.createElement('div');
@@ -2827,10 +2829,12 @@
   }
   function ouvrir() {
     box.classList.add('t01-open');
+    invRef = inv();
     btn.setAttribute('aria-expanded', 'true'); win.setAttribute('aria-hidden', 'false');
     setTimeout(function () { inp.focus(); }, 320);
   }
   function fermer() {
+    matrixStop();
     box.classList.remove('t01-open');
     btn.setAttribute('aria-expanded', 'false'); win.setAttribute('aria-hidden', 'true');
     inp.blur();
@@ -2867,24 +2871,124 @@
     ligne(art + ' — ' + titre);
   }
 
+
+  function api() {
+    return fetch(API, { cache: 'no-store' }).then(function (r) { return r.json(); });
+  }
+  function historique() {
+    ligne('chargement…', 't01-dim');
+    api().then(function (d) {
+      var h = (d.song_history || []).slice(0, 8);
+      if (!h.length) return ligne('historique indisponible', 't01-err');
+      h.forEach(function (x) {
+        var dt = new Date((x.played_at || 0) * 1000), hh = ('0' + dt.getHours()).slice(-2) + ':' + ('0' + dt.getMinutes()).slice(-2);
+        var so = x.song || {};
+        ligne(hh + '  ' + (so.artist ? so.artist + ' — ' + so.title : (so.text || '?')));
+      });
+    }).catch(function () { ligne('historique indisponible', 't01-err'); });
+  }
+  function auditeurs() {
+    api().then(function (d) {
+      var n = d.listeners && d.listeners.current;
+      if (typeof n !== 'number') return ligne('information indisponible', 't01-err');
+      ligne(n + (n > 1 ? ' auditeurs en direct' : ' auditeur en direct'));
+    }).catch(function () { ligne('information indisponible', 't01-err'); });
+  }
+  function dire(msg) {
+    if (!msg) return ligne('usage : say <message>', 't01-err');
+    var nick = '', tok = '';
+    try { nick = localStorage.getItem('c01nick') || ''; tok = localStorage.getItem('c01tok') || ''; } catch (e) {}
+    if (!nick || !tok) return ligne('choisissez d\'abord un pseudo dans le chat (ouvrez le lecteur)', 't01-err');
+    fetch(CHAT + '/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nick: nick, text: msg, token: tok }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { ligne(j.ok ? 'envoyé comme ' + nick : (j.error || 'message refusé'), j.ok ? 't01-dim' : 't01-err'); })
+      .catch(function () { ligne('chat indisponible', 't01-err'); });
+  }
+  function binaire(txt) {
+    if (!txt) return ligne('usage : binary <mot>', 't01-err');
+    if (txt.length > 40) return ligne('40 caractères maximum', 't01-err');
+    var o = [];
+    new TextEncoder().encode(txt).forEach(function (b) { o.push(('00000000' + b.toString(2)).slice(-8)); });
+    ligne(o.join(' '));
+  }
+
+  /* matrix : pluie de 0 et de 1, blanche sur fond noir et noire sur fond blanc */
+  var mx = null;
+  function matrixStop() {
+    if (!mx) return false;
+    cancelAnimationFrame(mx.raf); window.removeEventListener('resize', mx.size);
+    mx.c.remove(); mx = null; return true;
+  }
+  function matrixStart() {
+    if (mx) return ligne('matrix déjà active (exit pour arrêter)');
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return ligne('animation désactivée par vos réglages d\'accessibilité', 't01-dim');
+    var c = document.createElement('canvas'), g = c.getContext('2d'), T = 14, F = 16, cols = [], dpr = Math.min(window.devicePixelRatio || 1, 2);
+    c.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:999990;mix-blend-mode:difference';
+    document.body.appendChild(c);
+    function size() {
+      c.width = innerWidth * dpr; c.height = innerHeight * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.ceil(innerWidth / F);
+      while (cols.length < n) cols.push({ y: -Math.random() * 40, v: 6 + Math.random() * 12 });
+      cols.length = n;
+    }
+    size();
+    var last = performance.now(), acc = 0;
+    function frame(t) {
+      mx.raf = requestAnimationFrame(frame);
+      var dt = Math.min(t - last, 100); last = t; acc += dt;
+      if (acc < 33) return; var d = acc / 1000; acc = 0;
+      g.clearRect(0, 0, innerWidth, innerHeight);
+      g.font = F + 'px ui-monospace,Menlo,Consolas,monospace'; g.textBaseline = 'top';
+      var rows = Math.ceil(innerHeight / F), tick = Math.floor(t / 350);
+      for (var i = 0; i < cols.length; i++) {
+        var col = cols[i]; col.y += col.v * d;
+        if (col.y - T > rows) { col.y = -Math.random() * 20; col.v = 6 + Math.random() * 12; }
+        var head = Math.floor(col.y);
+        for (var k = 0; k < T; k++) {
+          var row = head - k; if (row < 0 || row > rows) continue;
+          g.fillStyle = 'rgba(255,255,255,' + ((1 - k / T) * 0.55).toFixed(2) + ')';
+          g.fillText(((i * 31 + row * 17 + tick * (k % 3)) % 2) ? '1' : '0', i * F, row * F);
+        }
+      }
+    }
+    mx = { c: c, size: size, raf: 0 };
+    window.addEventListener('resize', size);
+    mx.raf = requestAnimationFrame(frame);
+    ligne('matrix actif — exit pour arrêter', 't01-dim');
+  }
+
   var AIDE = [
     'commandes :',
     '  radio          lancer / arrêter la radio',
     '  radio play     lancer la radio',
     '  radio stop     arrêter la radio',
     '  radio now      titre en cours',
+    '  history        derniers titres diffusés',
+    '  listeners      auditeurs en direct',
+    '  say <message>  écrire dans le chat',
     '  clear          effacer l\'écran',
     '  exit           fermer le terminal'
   ].join('\n');
 
-  function lancerCommande(brut) {
+  function lancerCommande(brut) { exec(brut); invRef = inv(); }
+  function exec(brut) {
     var s = brut.trim().toLowerCase().replace(/\s+/g, ' ');
     if (!s) return;
     ligne('01~ ' + brut.trim(), 't01-cmd');
     var p = s.split(' '), c = p[0], a = p[1];
     if (c === 'help' || c === '?') return ligne(AIDE);
     if (c === 'clear') { log.innerHTML = ''; return; }
-    if (c === 'exit' || c === 'quit') return fermer();
+    if (c === 'exit' || c === 'quit') { if (mx) { matrixStop(); return ligne('matrix arrêtée', 't01-dim'); } return fermer(); }
+    var reste = brut.trim().replace(/^\S+\s*/, '');
+    if (c === 'history') return historique();
+    if (c === 'listeners') return auditeurs();
+    if (c === 'say') return dire(reste);
+    if (c === 'binary') return binaire(reste);
+    if (c === 'matrix') return (a === 'stop' || a === 'off') ? (matrixStop() ? ligne('matrix arrêtée', 't01-dim') : ligne('matrix n\'est pas active')) : matrixStart();
+    if (c === '01') {
+      if (inv() === invRef) document.body.classList.toggle('inverted');
+      return ligne(inv() ? 'mode inversé' : 'mode normal', 't01-dim');
+    }
     if (c === 'radio') {
       if (!a) return joue() ? arreter() : lancer();
       if (a === 'play' || a === 'start') return lancer();
@@ -2911,6 +3015,7 @@
   win.addEventListener('click', function (e) { if (!e.target.closest('button')) inp.focus(); });
 })();
 </script>
+
 
 
 
