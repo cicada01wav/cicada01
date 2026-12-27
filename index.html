@@ -2677,11 +2677,102 @@
 
 
 
+
+
+<style>
+  @media (max-width:768px){ body{ padding-bottom:140px; } }
+</style>
+
+<!-- Mentions légales en fenêtre (à coller juste avant </body>) -->
+<div id="legalOverlay" aria-hidden="true" role="dialog" aria-label="Mentions légales">
+  <button id="legalClose" type="button" aria-label="Fermer">×</button>
+  <div id="legalContent"></div>
+</div>
+
+<style>
+  #legalOverlay{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.96);backdrop-filter:blur(14px);
+    overflow-y:auto;overscroll-behavior:contain;opacity:0;pointer-events:none;transition:opacity .5s ease}
+  #legalOverlay.active{opacity:1;pointer-events:auto}
+  #legalClose{position:fixed;top:22px;right:26px;width:42px;height:42px;border:none;border-radius:50%;
+    background:rgba(255,255,255,.08);color:#fff;font-size:1.6rem;cursor:pointer;opacity:.72;
+    transition:opacity .3s ease,background .3s ease;z-index:2}
+  #legalClose:hover{opacity:1;background:rgba(255,255,255,.16)}
+  #legalContent{max-width:720px;margin:0 auto;padding:70px 24px 160px;color:#fff;
+    font-size:1.15rem;line-height:1.6;font-weight:200}
+  #legalContent .retour{display:none}
+  #legalContent h1{font-size:2.4rem;font-weight:100;letter-spacing:1px;margin:0 0 6px}
+  #legalContent h2{font-size:1.5rem;font-weight:300;letter-spacing:1px;text-transform:uppercase;margin:36px 0 8px;opacity:.9}
+  #legalContent p,#legalContent li{opacity:.85;margin:6px 0}
+  #legalContent ul{padding-left:20px}
+  #legalContent a{color:inherit}
+  #legalContent .maj{opacity:.5;font-size:1rem}
+  #legalContent .todo{background:#ffd84d;color:#000;padding:0 6px;border-radius:4px;font-weight:400}
+  @media (min-width:769px){ #legalClose{right:auto;left:26px} }
+  @media (max-width:768px){
+    #legalContent{padding:64px 20px 170px;font-size:1.05rem}
+    #legalContent h1{font-size:1.9rem}
+    #legalClose{top:14px;right:14px}
+  }
+</style>
+
+<script>
+(() => {
+  const ov = document.getElementById('legalOverlay');
+  const box = document.getElementById('legalContent');
+  let charge = false;
+
+  async function ouvrir(e) {
+    if (e) e.preventDefault();
+    if (!charge) {
+      try {
+        const r = await fetch('mentions-legales.html');
+        const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+        const m = doc.querySelector('main');
+        if (!m) throw new Error('page vide');
+        box.innerHTML = m.innerHTML;
+        charge = true;
+      } catch (err) { window.location.href = 'mentions-legales.html'; return; }
+    }
+    ov.scrollTop = 0;
+    ov.classList.add('active');
+    ov.setAttribute('aria-hidden', 'false');
+  }
+  function fermer() {
+    ov.classList.remove('active');
+    ov.setAttribute('aria-hidden', 'true');
+  }
+
+  document.querySelectorAll('a[href="mentions-legales.html"]').forEach(a => {
+    if (!ov.contains(a)) a.addEventListener('click', ouvrir);
+  });
+  document.getElementById('legalClose').addEventListener('click', fermer);
+  ov.addEventListener('click', e => { if (e.target === ov) fermer(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fermer(); });
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- Terminal 01 : à coller juste avant </body>, APRÈS le bloc du lecteur flottant -->
 <div id="t01" class="t01-closed">
   <button id="t01-btn" type="button" aria-label="Ouvrir le terminal" aria-expanded="false">&gt;_</button>
   <div id="t01-win" aria-hidden="true">
-    <div id="t01-head"><span>01~</span><button id="t01-x" type="button" aria-label="Fermer le terminal">&times;</button></div>
+    <div id="t01-head"><button id="t01-x" type="button" aria-label="Fermer le terminal">&times;</button></div>
     <div id="t01-log" aria-live="polite"></div>
     <label id="t01-line"><span>01~</span><input id="t01-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Commande"></label>
   </div>
@@ -2702,7 +2793,7 @@
   #t01-win{position:absolute;left:0;top:0;width:min(340px,calc(100vw - 24px));height:230px;display:flex;flex-direction:column;
     opacity:0;pointer-events:none;transition:opacity .15s}
   #t01.t01-open #t01-win{opacity:1;pointer-events:auto;transition:opacity .25s .12s}
-  #t01-head{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 12px;border-bottom:1px solid #2a2a2a;color:#8a8a8a;font-size:12px}
+  #t01-head{display:flex;justify-content:flex-end;align-items:center;padding:6px 8px 6px 12px;border-bottom:1px solid #2a2a2a;color:#8a8a8a;font-size:12px}
   #t01-x{background:transparent;border:0;color:#8a8a8a;font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
   #t01-x:hover{color:#fff}
   #t01-log{flex:1;overflow-y:auto;padding:8px 12px;line-height:1.45;white-space:pre-wrap;word-break:break-word;
@@ -2820,6 +2911,20 @@
   win.addEventListener('click', function (e) { if (!e.target.closest('button')) inp.focus(); });
 })();
 </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
